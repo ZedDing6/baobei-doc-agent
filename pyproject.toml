@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "local-multimodal-document-agent"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["langchain-core>=1.0,<2", "transformers>=5.20.2,<6", "torch>=2.11", "torchvision", "accelerate", "pillow", "librosa", "soundfile", "huggingface-hub", "pymupdf", "fastapi", "uvicorn", "python-multipart"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx"]
+
+[project.scripts]
+document-agent = "document_agent.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
