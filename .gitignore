@@ -1,0 +1,11 @@
+.conda-env/
+.conda-pkgs/
+.cache/
+models/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.env
+dist/
+reports/
+output/
