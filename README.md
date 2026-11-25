@@ -1,160 +1,193 @@
-# Local Multimodal Document Agent
+# OmniAlign Lab
 
-这是我用 LangChain 搭建的本地文档问答项目。v0.1 先把环境安装、模型加载、文档解析和接口调用串起来，方便后续继续开发。
+我用这个项目研究 LFM3-Omni 的多模态融合与对齐，把模态输入、模型内部计算、SFT、GRPO 和检查点推理放在同一个本地工程中。代码采用 PyTorch 和 Transformers，训练使用原生 PyTorch LoRA。
 
-文档解析使用 SoMark OXR，回答生成使用 LiquidAI LFM3-Omni-2B。支持上传 PDF、图片、TXT 和 Markdown，也可以直接在命令行调用。模型权重下载到本地后，推理通过本地进程执行。
+Conda 环境名为 omni-align，路径为 ~/miniconda3/envs/omni-align。VS Code 已配置该解释器。
 
-## 处理流程
+## 安装与启动
 
-PDF 按页转成图片，图片交给 OXR 提取文本。TXT 和 Markdown 直接读取。提取的文本按段落拆分，超长段落按 4000 字符拆分并保留 200 字符重叠，根据问题选取相关段落，再通过 LangChain Runnable 调用 LFM3 生成回答。返回结果包含文档名和材料编号。
+在项目根目录执行。
 
-FastAPI 和命令行共用同一套处理逻辑。服务默认绑定本机 8000 端口，使用单进程运行，模型推理请求在进程内顺序执行。
-
-## 开发环境
-
-本次部署使用以下环境。
-
-| 项目 | 版本或配置 |
-| --- | --- |
-| 系统 | Ubuntu 22.04 |
-| Python | 3.12.16 |
-| 环境管理 | Miniconda |
-| 显卡 | NVIDIA RTX 3090，24 GB |
-| PyTorch | 2.15.0 |
-| Transformers | 5.24.0 |
-
-Python 依赖版本保存在 requirements.lock.txt，模型提交保存在 model-revisions.json。
-
-## 安装
-
-先安装 Miniconda，进入项目根目录。
-
-```bash
+~~~bash
 bash scripts/setup.sh
-conda activate "$PWD/.conda-env"
-```
-
-脚本默认使用 ~/miniconda3/bin/conda，环境创建在项目的 .conda-env 目录。如果 Miniconda 安装在其他位置，可以指定路径。
-
-```bash
-CONDA_EXE=/path/to/miniconda3/bin/conda bash scripts/setup.sh
-```
-
-## 下载模型
-
-```bash
+conda activate omni-align
 export HF_HOME="$PWD/.cache/huggingface"
 export HF_MODULES_CACHE="$PWD/.cache/modules"
 python scripts/download.py
-```
+python scripts/prepare_training_data.py
+~~~
 
-下载完成后目录结构如下。
+setup.sh 创建或复用独立的 Python 3.12 环境。依赖版本记录在 requirements.lock.txt。模型使用 model-revisions.json 固定的官方提交，推理和训练从本地模型目录加载。
 
-```text
-models/
-├── OXR-1.0/
-└── LFM3-Omni-2B/
-```
+## 哪些文件负责什么
 
-下载脚本使用 model-revisions.json 中的提交版本，下载中断后可以重新运行。加载模型会执行检查点中的官方自定义代码。
+| 文件 | 用途 |
+| --- | --- |
+| models/LFM3-Omni-2B/config.json | 模型维度、层数、特殊 token 和子模块配置 |
+| models/LFM3-Omni-2B/configuration_lfm3_omni.py | 多模态架构配置类 |
+| models/LFM3-Omni-2B/modeling_lfm3_omni.py | 模态融合、文本和语音损失、生成状态机 |
+| models/LFM3-Omni-2B/modeling_lfm3.py | 语言主干，包含卷积与注意力层 |
+| models/LFM3-Omni-2B/modeling_lfm3_vl.py | 视觉编码器 |
+| models/LFM3-Omni-2B/processing_lfm3_omni.py | 对话模板、媒体占位符展开与输入组装 |
+| models/LFM3-Omni-2B/feature_extraction_lfm3_omni.py | 音频特征提取 |
+| models/LFM3-Omni-2B/modeling_liquid_codec.py | 波形与音频码转换 |
+| src/omni_align/data.py | 数据与媒体读取、assistant 标签掩码 |
+| src/omni_align/runtime.py | 加载模型、缩小架构、原子保存检查点 |
+| src/omni_align/lora.py | 注意力和模态投影层的 LoRA、冻结参考策略 |
+| src/omni_align/objectives.py | 奖励、组内优势、回答 token 概率和 GRPO 损失 |
+| src/omni_align/train.py | SFT / GRPO 主循环与训练恢复 |
+| src/omni_align/infer.py | 加载训练适配器进行推理 |
+| scripts/debug_omni.py | 八种多模态调用链，记录张量形状并检查反向传播 |
+| scripts/check_training.py | CPU 缩小架构的更新、恢复、推理与多模态训练检查 |
+| scripts/check_gpu.sh | 完整权重的 GPU 训练验收 |
+| scripts/prepare_training_data.py | 生成图片、音频和视频帧样例 |
+| configs/ | SFT、GRPO 和执行检查配置 |
+| data/ | JSONL 数据与合成媒体 |
+| .vscode/launch.json | VS Code 调试入口 |
 
-## 启动 API
+模型架构源码随 download.py 下载。修改架构时编辑 models 目录中的对应文件，核对配置与权重形状后重新启动进程。
 
-```bash
-bash scripts/serve.sh
-```
+## 主流程
 
-浏览器打开 http://127.0.0.1:8000/docs 可以查看 Swagger 并上传文档。
+~~~mermaid
+flowchart TD
+    D[JSONL 对话和媒体] --> P[Processor 展开模态占位符]
+    P --> V[视觉 / 音频编码器]
+    V --> A[模态投影层 + LoRA]
+    A --> M[LFM3 语言主干 + LoRA]
+    T[文本 embedding] --> M
+    M --> S{训练方式}
+    S -->|SFT| L[assistant 文本与语音标签]
+    L --> CE[文本交叉熵 + 可选语音损失]
+    S -->|GRPO| G[同一问题采样多个文本回答]
+    G --> R[奖励和组内优势]
+    R --> Q[当前 / 旧 / 冻结参考策略概率]
+    Q --> RL[裁剪策略目标 + KL]
+    CE --> B[反向传播]
+    RL --> B
+    B --> O[梯度裁剪与 AdamW 更新]
+    O --> C[保存适配器、参考策略、优化器和 RNG]
+    C --> I[恢复训练 / 检查点推理]
+~~~
 
-健康检查。
+默认冻结原始权重，在语言主干注意力的 q_proj、v_proj 上训练 LoRA。adapt_projectors=true 时，也会训练视觉和音频投影层 linear_1、linear_2 的 LoRA，进行联合适配。编码器保持冻结。
 
-```bash
-curl http://127.0.0.1:8000/health
-```
+## 检查执行链路
 
-文档问答。
-
-```bash
-curl --fail-with-body http://127.0.0.1:8000/ask \
-  -F 'file=@examples/policy.txt' \
-  -F 'question=等待期内意外住院能报销吗？'
-```
-
-PDF 调用。
-
-```bash
-curl --fail-with-body http://127.0.0.1:8000/ask \
-  -F 'file=@examples/policy.pdf' \
-  -F 'question=文档中是否约定了意外住院等待期？'
-```
-
-/ask 接收 multipart/form-data，file 为文档，question 为问题。支持 txt、md、pdf、png、jpg、jpeg、webp，单文件上限 20 MB，文本文件使用 UTF-8 编码。参数和无效文档返回 422，不支持的文件类型返回 415，超限文件返回 413。返回 answer、chunks 和 source 字段。/health 用于检查服务进程，模型在处理请求时加载。
-
-模型目录默认是项目根目录下的 models，也可以通过 MODEL_DIR 环境变量指定绝对路径。
-
-## 命令行
-
-```bash
-document-agent examples/policy.txt "等待期内意外住院能报销吗？"
-document-agent examples/policy.pdf "文档中是否约定了意外住院等待期？" --output output/answer.json
-```
-
-使用其他模型目录时加上 --models /absolute/path/models。
-
-## 测试
-
-仓库内的保险条款和图片均为开发测试样例。
-
-```bash
+~~~bash
+python scripts/debug_omni.py
+python scripts/check_training.py --media
 python -m pytest -q
-python -m pip check
-python scripts/smoke.py
-```
+bash scripts/check_gpu.sh
+~~~
 
-pytest 检查段落处理、检索、模型目录隔离、接口参数、异常清理和 CLI 防覆盖。smoke.py 使用真实权重执行 OCR、文本生成和图片理解。首次运行前需要先下载模型。
+debug_omni.py 使用完整权重，输出 reports/omni-debug/trace.json 和 WAV。check_training.py 使用缩小的官方架构，在 CPU 上检查实际参数更新、逐位一致的断点恢复、GRPO 初始化与多模态 SFT。check_gpu.sh 使用完整权重和 CUDA，生成 GPU 验收结果。
 
-本机已运行文本、PDF 和图片的端到端调用。接口实际部署记录和调用结果放在 examples/results。
+合成媒体用于检查输入、输出和训练执行。视频入口接收预解码 NPY 帧数组，容器文件需要先转换为帧数组。
 
-## 项目结构
+## SFT
 
-```text
-src/document_agent/
-├── api.py          # FastAPI 上传与问答接口
-├── cli.py          # 命令行入口
-├── service.py      # 文档解析与问答流程
-├── pipeline.py     # LangChain 检索与生成链
-└── models.py       # OXR、LFM3 模型适配
-scripts/
-├── setup.sh        # 创建环境、安装依赖
-├── download.py     # 下载固定提交的模型
-├── serve.sh        # 启动本地服务
-└── smoke.py        # 真实模型调用测试
-tests/
-examples/
-```
+~~~bash
+python -m omni_align.train --config configs/sft.json
+python -m omni_align.train --config configs/sft_multimodal.json
+~~~
 
-## 常见启动问题
+第一份配置使用文本数据，第二份使用图片、音频、视频和语音目标。训练前执行 prepare_training_data.py。
 
-运行 nvidia-smi 确认驱动可用，再检查 Python 中的 CUDA。
+每行 JSONL 包含 messages，最后一条是 assistant 回答。本版本监督最后一轮 assistant，前面的消息作为上下文。示例格式如下。
 
-```bash
-python -c 'import torch; print(torch.__version__, torch.cuda.is_available())'
-```
+~~~json
+{"messages":[{"role":"user","content":"What is 2 + 2?"},{"role":"assistant","content":"4."}]}
+~~~
 
-如果提示缺少 model.safetensors，检查模型目录并重新运行下载脚本。下载需要访问 Hugging Face，连接失败时检查本机网络和代理。服务处理失败的具体异常会写入启动终端。
+多模态 content 为列表，path 相对 JSONL 所在目录。
 
-## 上游项目
+~~~json
+{"messages":[{"role":"user","content":[{"type":"image","path":"red.png"},{"type":"text","text":"What color is this?"}]},{"role":"assistant","content":"Red."}]}
+~~~
 
-模型和上游代码使用各自的许可证，文件随权重一起下载。
+音频使用 type=audio 和 WAV 路径，程序转为单声道并重采样到 16 kHz。视频使用 type=video、NPY 路径和 fps，数组形状为 [帧数,高度,宽度,3]。行数据上设置 soundtrack=true 时，视频和紧随其后的音频按时间交错。
 
-- [LiquidAI LFM3-Omni-2B](https://huggingface.co/LiquidAI/LFM3-Omni-2B)
-- [SoMark OXR](https://github.com/SoMarkAI/OXR)
-- [OXR-1.0 权重](https://huggingface.co/SoMarkAI/OXR-1.0)
+语音目标使用 assistant content 中的 audio_out，波形重采样到 24 kHz，并构造 audio_out_codes 和 audio_labels。multimodal.jsonl 的最后一行提供样例。
 
-## 源码打包
+## GRPO
 
-```bash
+~~~bash
+python -m omni_align.train --config configs/grpo.json --init outputs/sft/latest.pt
+~~~
+
+grpo.json 使用完整答案精确匹配奖励。数据行提供 answer，回答 strip 后与 answer 比较，奖励为 0 或 1。任务奖励可以直接在 objectives.reward 中修改。
+
+grpo_smoke.json 使用显式长度奖励，检查采样、优势和参数更新。
+
+~~~bash
+python -m omni_align.train --config configs/grpo_smoke.json --init outputs/sft/latest.pt
+~~~
+
+每组逐个采样，再计算旧策略概率、裁剪策略目标与 KL。参考策略固定为本次 GRPO 初始化时的适配器快照，从 SFT 初始化时也会包含 SFT 适配器。
+
+采样使用 temperature=1、top_k=0、top_p=1，概率计算采用相同的文本 token 屏蔽规则。相同奖励产生零优势，日志字段 zero_advantages 会显示该情况。
+
+## 恢复和推理
+
+max_steps 是累计更新步数。每一步原子保存 latest.pt，包含适配器、冻结参考快照、优化器状态和随机数状态。恢复会校验配置、数据、媒体内容和基础权重。
+
+~~~bash
+python -m omni_align.train --config configs/sft.json --resume outputs/sft/latest.pt --max-steps 20
+python -m omni_align.train --config configs/grpo.json --resume outputs/grpo/latest.pt --max-steps 20
+python -m omni_align.infer --checkpoint outputs/sft/latest.pt --question "Explain multimodal alignment."
+python -m omni_align.infer --checkpoint outputs/sft-multimodal/latest.pt --data data/multimodal.jsonl --index 1
+~~~
+
+推理结果位于 outputs/inference。语音输出可加 --mode audio 或 --mode interleaved。适配器检查点由本项目的 infer 模块加载。
+
+已有检查点的输出目录需要使用 --resume，或者用 --output 指定新目录。--init 初始化新的训练阶段，--resume 恢复同一阶段。初始化与目标配置的 rank、alpha 和 adapt_projectors 需要一致。
+
+## VS Code 调试
+
+用 VS Code 打开项目根目录，安装推荐的 Python 和 Python Debugger 扩展。解释器默认是 /home/nhy/miniconda3/envs/omni-align/bin/python。
+
+按 F5 选择全模态调用链、SFT、GRPO 或适配器推理。第一次可以选“SFT — CPU 缩小架构”，再切到完整权重。
+
+建议依次设置以下断点。
+
+1. data.prepare，查看 input_ids、labels 和媒体张量。
+2. lora.LoRALinear.forward，查看基础输出和低秩增量。
+3. train.sft_step，跟踪 loss.backward。
+4. train.grpo_step，查看回答、奖励和优势。
+5. objectives.completion_logps / grpo_loss，检查 token 对齐和损失。
+6. runtime.save_checkpoint，查看保存与恢复字段。
+
+Transformers 将模型自定义代码加载到 .cache/modules 下。justMyCode=false 已开启，用 F11 可以进入实际执行的源码。每次训练的输出目录包含 sources.json，列出模型、Processor 和语言主干源码路径，可直接打开这些文件设置断点。
+
+终端逐步调试命令如下。
+
+~~~bash
+python scripts/debug_omni.py --pdb
+python -m pdb -m omni_align.train --config configs/sft.json
+~~~
+
+--device cpu 可以在 CPU 上执行。--tiny 创建缩小的随机初始化架构，检查点带有 tiny 标记，加载时会校验该标记。
+
+## 模型与打包
+
+使用模型前阅读随权重下载的 LICENSE。上游地址为 [LiquidAI/LFM3-Omni-2B](https://huggingface.co/LiquidAI/LFM3-Omni-2B)。
+
+~~~bash
 python scripts/package.py
-```
+~~~
 
-压缩包生成在 dist 目录，包含源码、脚本、测试和调用样例。解压后进入项目目录，从安装步骤开始即可。
+压缩包包含源码、配置、样例、测试和 VS Code 配置。模型权重通过 download.py 获取。
+
+
+## 本机执行记录
+
+2026-11-25，使用 Miniconda 环境 omni-align 和 NVIDIA RTX 3090，已执行以下检查。
+
+- 完整权重 LoRA SFT 更新、检查点保存和恢复。
+- 完整权重 GRPO 采样、奖励计算和适配器更新。
+- 文本、图片、音频、视频帧及语音目标的 SFT。
+- 视觉和音频投影层适配器更新。
+- 训练检查点加载与推理。
+- CPU 缩小架构的断点恢复一致性检查。
+- 9 项单元测试。

@@ -3,16 +3,21 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "local-multimodal-document-agent"
+name = "omni-align-lab"
 version = "0.1.0"
+description = "Local multimodal alignment experiments with LFM3-Omni, LoRA SFT and GRPO"
 requires-python = ">=3.12"
-dependencies = ["langchain-core>=1.0,<2", "transformers>=5.20.2,<6", "torch>=2.11", "torchvision", "accelerate", "pillow", "librosa", "soundfile", "huggingface-hub", "pymupdf", "fastapi", "uvicorn", "python-multipart"]
+dependencies = [
+    "torch>=2.11", "torchvision", "transformers>=5.20.2,<6", "accelerate",
+    "numpy", "pillow", "librosa", "soundfile", "huggingface-hub"
+]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "httpx"]
+dev = ["pytest>=8"]
 
 [project.scripts]
-document-agent = "document_agent.cli:main"
+omni-align-train = "omni_align.train:main"
+omni-align-infer = "omni_align.infer:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

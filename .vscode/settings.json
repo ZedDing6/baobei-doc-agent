@@ -1,0 +1,10 @@
+{
+  "python.defaultInterpreterPath": "/home/nhy/miniconda3/envs/omni-align/bin/python",
+  "python.analysis.extraPaths": [
+    "${workspaceFolder}/src"
+  ],
+  "python.testing.pytestEnabled": true,
+  "python.testing.pytestArgs": [
+    "tests"
+  ]
+}

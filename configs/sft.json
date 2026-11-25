@@ -1,0 +1,15 @@
+{
+  "stage": "sft",
+  "model": "models/LFM3-Omni-2B",
+  "data": "data/sft.jsonl",
+  "output": "outputs/sft",
+  "device": "cuda",
+  "max_steps": 10,
+  "max_length": 512,
+  "learning_rate": 0.0001,
+  "rank": 8,
+  "alpha": 16,
+  "seed": 42,
+  "checkpointing": true,
+  "adapt_projectors": true
+}
