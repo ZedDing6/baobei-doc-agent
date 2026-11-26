@@ -24,7 +24,10 @@ def describe(value):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--model", default="models/LFM3-Omni-2B")
+    root = Path(__file__).resolve().parents[1]
+    parser.add_argument("--model", default=str(root / "models/LFM3-Omni-2B"))
+    parser.add_argument("--case", choices=["all", "text", "image", "audio", "image_audio", "video", "video_audio", "speech", "interleaved"], default="all")
+    parser.add_argument("--skip-backward", action="store_true")
     parser.add_argument("--output", type=Path, default=Path("reports/omni-debug"))
     parser.add_argument("--pdb", action="store_true", help="Pause before every case for stepping into upstream code")
     args = parser.parse_args()
@@ -71,6 +74,8 @@ def main():
         ("interleaved", "Say hello.", {}, "interleaved"),
     ]
     for name, content, media, mode in cases:
+        if args.case != "all" and name != args.case:
+            continue
         events.clear()
         try:
             if args.pdb:
@@ -106,27 +111,28 @@ def main():
             print(name, "FAILED", flush=True)
         (args.output / "trace.json").write_text(json.dumps(report, ensure_ascii=False, indent=2))
 
-    # A small gradient probe, with no optimizer step or saved weight changes.
-    events.clear()
-    model.requires_grad_(False)
-    weight = model.model.language_model.embedding_norm.weight
-    weight.requires_grad_(True)
-    model.train()
-    conversation = [{"role": "user", "content": "What is 2 + 2?"}]
-    prefix = processor.apply_chat_template(conversation, tokenize=True, add_generation_prompt=True,
-                                          return_tensors="pt", return_dict=True)
-    inputs = processor.apply_chat_template(conversation + [{"role": "assistant", "content": "4."}],
-                                          tokenize=True, return_tensors="pt", return_dict=True).to(device)
-    length = prefix["input_ids"].shape[1]
-    assert torch.equal(prefix["input_ids"].to(device), inputs["input_ids"][:, :length])
-    labels = inputs["input_ids"].clone()
-    labels[:, :length] = -100
-    output = model(**inputs, labels=labels, use_cache=False)
-    assert torch.isfinite(output.loss)
-    output.loss.backward()
-    assert weight.grad is not None and torch.isfinite(weight.grad).all()
-    report["backward"] = {"loss": float(output.loss.detach()), "trainable": "embedding_norm.weight",
-                          "gradient_norm": float(weight.grad.float().norm()), "trace": dict(events)}
+    if not args.skip_backward:
+        # A small gradient probe, with no optimizer step or saved weight changes.
+        events.clear()
+        model.requires_grad_(False)
+        weight = model.model.language_model.embedding_norm.weight
+        weight.requires_grad_(True)
+        model.train()
+        conversation = [{"role": "user", "content": "What is 2 + 2?"}]
+        prefix = processor.apply_chat_template(conversation, tokenize=True, add_generation_prompt=True,
+                                              return_tensors="pt", return_dict=True)
+        inputs = processor.apply_chat_template(conversation + [{"role": "assistant", "content": "4."}],
+                                              tokenize=True, return_tensors="pt", return_dict=True).to(device)
+        length = prefix["input_ids"].shape[1]
+        assert torch.equal(prefix["input_ids"].to(device), inputs["input_ids"][:, :length])
+        labels = inputs["input_ids"].clone()
+        labels[:, :length] = -100
+        output = model(**inputs, labels=labels, use_cache=False)
+        assert torch.isfinite(output.loss)
+        output.loss.backward()
+        assert weight.grad is not None and torch.isfinite(weight.grad).all()
+        report["backward"] = {"loss": float(output.loss.detach()), "trainable": "embedding_norm.weight",
+                              "gradient_norm": float(weight.grad.float().norm()), "trace": dict(events)}
     for handle in handles:
         handle.remove()
     (args.output / "trace.json").write_text(json.dumps(report, ensure_ascii=False, indent=2))

@@ -1,6 +1,7 @@
 """Check optimizer updates, resume and adapter inference on the official tiny architecture."""
 import argparse
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -18,7 +19,9 @@ def main():
     (ROOT / "reports").mkdir(exist_ok=True)
     output = Path(tempfile.mkdtemp(prefix="omni-align-training-", dir=ROOT / "reports"))
     def run(*arguments):
-        subprocess.run([sys.executable, *arguments], cwd=ROOT, check=True)
+        environment = dict(os.environ)
+        environment["PYTHONPATH"] = str(ROOT / "src") + os.pathsep + environment.get("PYTHONPATH", "")
+        subprocess.run([sys.executable, *arguments], cwd=ROOT, check=True, env=environment)
     def train(config, destination, steps, *extra):
         run("-m", "omni_align.train", "--config", config,
             "--tiny", "--device", "cpu", "--max-steps", str(steps),

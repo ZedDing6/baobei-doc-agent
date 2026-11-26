@@ -14,8 +14,13 @@
         "PYTHONPATH": "${workspaceFolder}/src",
         "TOKENIZERS_PARALLELISM": "false"
       },
-      "name": "Omni — 全模态调用链",
-      "program": "${workspaceFolder}/scripts/debug_omni.py"
+      "name": "01 — 文本输入到文本输出",
+      "program": "${workspaceFolder}/scripts/debug_omni.py",
+      "args": [
+        "--case",
+        "text",
+        "--skip-backward"
+      ]
     },
     {
       "type": "debugpy",
@@ -30,18 +35,118 @@
         "PYTHONPATH": "${workspaceFolder}/src",
         "TOKENIZERS_PARALLELISM": "false"
       },
-      "name": "SFT — CPU 缩小架构",
-      "module": "omni_align.train",
+      "name": "02 — 图片输入",
+      "program": "${workspaceFolder}/scripts/debug_omni.py",
+      "args": [
+        "--case",
+        "image",
+        "--skip-backward"
+      ]
+    },
+    {
+      "type": "debugpy",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "python": "/home/nhy/miniconda3/envs/omni-align/bin/python",
+      "justMyCode": false,
+      "console": "integratedTerminal",
+      "env": {
+        "HF_HOME": "${workspaceFolder}/.cache/huggingface",
+        "HF_MODULES_CACHE": "${workspaceFolder}/.cache/modules",
+        "PYTHONPATH": "${workspaceFolder}/src",
+        "TOKENIZERS_PARALLELISM": "false"
+      },
+      "name": "03 — 音频输入",
+      "program": "${workspaceFolder}/scripts/debug_omni.py",
+      "args": [
+        "--case",
+        "audio",
+        "--skip-backward"
+      ]
+    },
+    {
+      "type": "debugpy",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "python": "/home/nhy/miniconda3/envs/omni-align/bin/python",
+      "justMyCode": false,
+      "console": "integratedTerminal",
+      "env": {
+        "HF_HOME": "${workspaceFolder}/.cache/huggingface",
+        "HF_MODULES_CACHE": "${workspaceFolder}/.cache/modules",
+        "PYTHONPATH": "${workspaceFolder}/src",
+        "TOKENIZERS_PARALLELISM": "false"
+      },
+      "name": "04 — 视频帧输入",
+      "program": "${workspaceFolder}/scripts/debug_omni.py",
+      "args": [
+        "--case",
+        "video",
+        "--skip-backward"
+      ]
+    },
+    {
+      "type": "debugpy",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "python": "/home/nhy/miniconda3/envs/omni-align/bin/python",
+      "justMyCode": false,
+      "console": "integratedTerminal",
+      "env": {
+        "HF_HOME": "${workspaceFolder}/.cache/huggingface",
+        "HF_MODULES_CACHE": "${workspaceFolder}/.cache/modules",
+        "PYTHONPATH": "${workspaceFolder}/src",
+        "TOKENIZERS_PARALLELISM": "false"
+      },
+      "name": "05 — 文本到语音输出",
+      "program": "${workspaceFolder}/scripts/debug_omni.py",
+      "args": [
+        "--case",
+        "speech",
+        "--skip-backward"
+      ]
+    },
+    {
+      "type": "debugpy",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "python": "/home/nhy/miniconda3/envs/omni-align/bin/python",
+      "justMyCode": false,
+      "console": "integratedTerminal",
+      "env": {
+        "HF_HOME": "${workspaceFolder}/.cache/huggingface",
+        "HF_MODULES_CACHE": "${workspaceFolder}/.cache/modules",
+        "PYTHONPATH": "${workspaceFolder}/src",
+        "TOKENIZERS_PARALLELISM": "false"
+      },
+      "name": "06 — 完整多模态与反向传播",
+      "program": "${workspaceFolder}/scripts/debug_omni.py",
+      "args": [
+        "--case",
+        "all"
+      ]
+    },
+    {
+      "type": "debugpy",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "python": "/home/nhy/miniconda3/envs/omni-align/bin/python",
+      "justMyCode": false,
+      "console": "integratedTerminal",
+      "env": {
+        "HF_HOME": "${workspaceFolder}/.cache/huggingface",
+        "HF_MODULES_CACHE": "${workspaceFolder}/.cache/modules",
+        "PYTHONPATH": "${workspaceFolder}/src",
+        "TOKENIZERS_PARALLELISM": "false"
+      },
+      "name": "07 — SFT 缩小架构 CPU",
+      "program": "${workspaceFolder}/scripts/debug_train.py",
       "args": [
         "--config",
         "configs/sft.json",
-        "--tiny",
         "--device",
         "cpu",
-        "--max-steps",
-        "1",
-        "--output",
-        "outputs/vscode-sft-tiny"
+        "--tiny"
       ]
     },
     {
@@ -57,97 +162,13 @@
         "PYTHONPATH": "${workspaceFolder}/src",
         "TOKENIZERS_PARALLELISM": "false"
       },
-      "name": "SFT — 本地完整权重",
-      "module": "omni_align.train",
-      "args": [
-        "--config",
-        "configs/sft.json"
-      ]
-    },
-    {
-      "type": "debugpy",
-      "request": "launch",
-      "cwd": "${workspaceFolder}",
-      "python": "/home/nhy/miniconda3/envs/omni-align/bin/python",
-      "justMyCode": false,
-      "console": "integratedTerminal",
-      "env": {
-        "HF_HOME": "${workspaceFolder}/.cache/huggingface",
-        "HF_MODULES_CACHE": "${workspaceFolder}/.cache/modules",
-        "PYTHONPATH": "${workspaceFolder}/src",
-        "TOKENIZERS_PARALLELISM": "false"
-      },
-      "name": "SFT — 多模态输入与语音目标",
-      "module": "omni_align.train",
-      "args": [
-        "--config",
-        "configs/sft_multimodal.json"
-      ]
-    },
-    {
-      "type": "debugpy",
-      "request": "launch",
-      "cwd": "${workspaceFolder}",
-      "python": "/home/nhy/miniconda3/envs/omni-align/bin/python",
-      "justMyCode": false,
-      "console": "integratedTerminal",
-      "env": {
-        "HF_HOME": "${workspaceFolder}/.cache/huggingface",
-        "HF_MODULES_CACHE": "${workspaceFolder}/.cache/modules",
-        "PYTHONPATH": "${workspaceFolder}/src",
-        "TOKENIZERS_PARALLELISM": "false"
-      },
-      "name": "GRPO — 独立采样",
-      "module": "omni_align.train",
-      "args": [
-        "--config",
-        "configs/grpo.json"
-      ]
-    },
-    {
-      "type": "debugpy",
-      "request": "launch",
-      "cwd": "${workspaceFolder}",
-      "python": "/home/nhy/miniconda3/envs/omni-align/bin/python",
-      "justMyCode": false,
-      "console": "integratedTerminal",
-      "env": {
-        "HF_HOME": "${workspaceFolder}/.cache/huggingface",
-        "HF_MODULES_CACHE": "${workspaceFolder}/.cache/modules",
-        "PYTHONPATH": "${workspaceFolder}/src",
-        "TOKENIZERS_PARALLELISM": "false"
-      },
-      "name": "GRPO — 从 SFT 初始化",
-      "module": "omni_align.train",
-      "args": [
-        "--config",
-        "configs/grpo.json",
-        "--init",
-        "outputs/sft/latest.pt"
-      ]
-    },
-    {
-      "type": "debugpy",
-      "request": "launch",
-      "cwd": "${workspaceFolder}",
-      "python": "/home/nhy/miniconda3/envs/omni-align/bin/python",
-      "justMyCode": false,
-      "console": "integratedTerminal",
-      "env": {
-        "HF_HOME": "${workspaceFolder}/.cache/huggingface",
-        "HF_MODULES_CACHE": "${workspaceFolder}/.cache/modules",
-        "PYTHONPATH": "${workspaceFolder}/src",
-        "TOKENIZERS_PARALLELISM": "false"
-      },
-      "name": "SFT — 恢复检查点",
-      "module": "omni_align.train",
+      "name": "08 — SFT 完整权重 GPU",
+      "program": "${workspaceFolder}/scripts/debug_train.py",
       "args": [
         "--config",
         "configs/sft.json",
-        "--resume",
-        "outputs/sft/latest.pt",
-        "--max-steps",
-        "20"
+        "--device",
+        "cuda"
       ]
     },
     {
@@ -163,13 +184,58 @@
         "PYTHONPATH": "${workspaceFolder}/src",
         "TOKENIZERS_PARALLELISM": "false"
       },
-      "name": "Adapter — 推理验证",
-      "module": "omni_align.infer",
+      "name": "09 — GRPO 缩小架构 CPU",
+      "program": "${workspaceFolder}/scripts/debug_train.py",
       "args": [
-        "--checkpoint",
-        "outputs/sft/latest.pt",
-        "--question",
-        "Explain multimodal alignment."
+        "--config",
+        "configs/grpo_smoke.json",
+        "--device",
+        "cpu",
+        "--tiny"
+      ]
+    },
+    {
+      "type": "debugpy",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "python": "/home/nhy/miniconda3/envs/omni-align/bin/python",
+      "justMyCode": false,
+      "console": "integratedTerminal",
+      "env": {
+        "HF_HOME": "${workspaceFolder}/.cache/huggingface",
+        "HF_MODULES_CACHE": "${workspaceFolder}/.cache/modules",
+        "PYTHONPATH": "${workspaceFolder}/src",
+        "TOKENIZERS_PARALLELISM": "false"
+      },
+      "name": "10 — GRPO 完整权重 GPU",
+      "program": "${workspaceFolder}/scripts/debug_train.py",
+      "args": [
+        "--config",
+        "configs/grpo_smoke.json",
+        "--device",
+        "cuda"
+      ]
+    },
+    {
+      "type": "debugpy",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "python": "/home/nhy/miniconda3/envs/omni-align/bin/python",
+      "justMyCode": false,
+      "console": "integratedTerminal",
+      "env": {
+        "HF_HOME": "${workspaceFolder}/.cache/huggingface",
+        "HF_MODULES_CACHE": "${workspaceFolder}/.cache/modules",
+        "PYTHONPATH": "${workspaceFolder}/src",
+        "TOKENIZERS_PARALLELISM": "false"
+      },
+      "name": "11 — 多模态 SFT GPU",
+      "program": "${workspaceFolder}/scripts/debug_train.py",
+      "args": [
+        "--config",
+        "configs/sft_multimodal.json",
+        "--device",
+        "cuda"
       ]
     }
   ]

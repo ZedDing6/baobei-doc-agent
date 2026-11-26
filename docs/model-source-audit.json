@@ -1,0 +1,169 @@
+{
+  "repo": "LiquidAI/LFM3-Omni-2B",
+  "revision": "c01718a568e53ae936e6b5e1ff5ab2de7d7f388b",
+  "evidence": "Compared with the original pinned Hugging Face snapshot download metadata",
+  "files": [
+    {
+      "path": ".gitattributes",
+      "algorithm": "git-blob-sha1",
+      "digest": "99c08a9a994f4a02ce6468f97dec7a2de363569b",
+      "matched": true
+    },
+    {
+      "path": "LICENSE",
+      "algorithm": "git-blob-sha1",
+      "digest": "25e731c697c4fe4c52ee654cedf7106a827748d2",
+      "matched": true
+    },
+    {
+      "path": "README.md",
+      "algorithm": "git-blob-sha1",
+      "digest": "e134a5b240dda9d0d2e5c9943c5a87361dafd17c",
+      "matched": true
+    },
+    {
+      "path": "audio_tokenizer/config.json",
+      "algorithm": "git-blob-sha1",
+      "digest": "c3134fe42e33dc0d1131636ad0055c610da45bf7",
+      "matched": true
+    },
+    {
+      "path": "audio_tokenizer/model.safetensors",
+      "algorithm": "sha256",
+      "digest": "45984a872fdcf0b94cd0ec68822bbf26f0c6fcb580cfaba0f7fa3ee60355137f",
+      "matched": true
+    },
+    {
+      "path": "chat_template.jinja",
+      "algorithm": "git-blob-sha1",
+      "digest": "7601ed47a78ddfe45ff300688cf9d0a1b1e60b2c",
+      "matched": true
+    },
+    {
+      "path": "config.json",
+      "algorithm": "git-blob-sha1",
+      "digest": "f135feb463b70073ec2c9998ed34573a2f4aba3b",
+      "matched": true
+    },
+    {
+      "path": "configuration_lfm3.py",
+      "algorithm": "git-blob-sha1",
+      "digest": "a3cc0e726e8f4656f8468df5c8445f26e6dc8464",
+      "matched": true
+    },
+    {
+      "path": "configuration_lfm3_omni.py",
+      "algorithm": "git-blob-sha1",
+      "digest": "74a7817148ff8e254bc1b95785081c6167268c33",
+      "matched": true
+    },
+    {
+      "path": "configuration_lfm3_vl.py",
+      "algorithm": "git-blob-sha1",
+      "digest": "2533235779488879f8ca5c1d08ac5917aa81f799",
+      "matched": true
+    },
+    {
+      "path": "configuration_liquid_codec.py",
+      "algorithm": "git-blob-sha1",
+      "digest": "30409c65b5713d70745a9dd8062bb8ca6bd0fde1",
+      "matched": true
+    },
+    {
+      "path": "feature_extraction_lfm3_omni.py",
+      "algorithm": "git-blob-sha1",
+      "digest": "efd5d3407ed20bfa406202a08e46a68b6f79e027",
+      "matched": true
+    },
+    {
+      "path": "generation_config.json",
+      "algorithm": "git-blob-sha1",
+      "digest": "9db0b0d371c3a95aa5d3479e9fffeea4b866abdd",
+      "matched": true
+    },
+    {
+      "path": "image_processing_lfm3_vl.py",
+      "algorithm": "git-blob-sha1",
+      "digest": "8d27ebbca64a3aa55313c2d074fc684a8d9c335b",
+      "matched": true
+    },
+    {
+      "path": "lfm3_conv.py",
+      "algorithm": "git-blob-sha1",
+      "digest": "a1b67afdb605452f5a99751862863d5460a1fa69",
+      "matched": true
+    },
+    {
+      "path": "model.safetensors",
+      "algorithm": "sha256",
+      "digest": "76c0ec2c3e27832fb19f886d5eb0afe37f03c5c32c4a796a7ce08cef119d2763",
+      "matched": true
+    },
+    {
+      "path": "modeling_lfm3.py",
+      "algorithm": "git-blob-sha1",
+      "digest": "0ccffc7ed179c2e3aaa19ab93bba735abb1d124d",
+      "matched": true
+    },
+    {
+      "path": "modeling_lfm3_omni.py",
+      "algorithm": "git-blob-sha1",
+      "digest": "7201cb1615fc14eff7dc1b142d3c72aa263520f9",
+      "matched": true
+    },
+    {
+      "path": "modeling_lfm3_vl.py",
+      "algorithm": "git-blob-sha1",
+      "digest": "a9064e7c9560a3dda2fe214098eb7d5dfe31fdc5",
+      "matched": true
+    },
+    {
+      "path": "modeling_liquid_codec.py",
+      "algorithm": "git-blob-sha1",
+      "digest": "2c77c3b953faae96073176fa0243dc17d7ac644d",
+      "matched": true
+    },
+    {
+      "path": "processing_lfm3_omni.py",
+      "algorithm": "git-blob-sha1",
+      "digest": "57c500bf9d647021f27180f93a89737b1aaa1aee",
+      "matched": true
+    },
+    {
+      "path": "processing_lfm3_vl.py",
+      "algorithm": "git-blob-sha1",
+      "digest": "b15a003dcad67a5d9b8ba2113bb35d622be04619",
+      "matched": true
+    },
+    {
+      "path": "processor_config.json",
+      "algorithm": "git-blob-sha1",
+      "digest": "13e754413262f6217e5fbf3fc3bc24bd3977bbfb",
+      "matched": true
+    },
+    {
+      "path": "tokenizer.json",
+      "algorithm": "sha256",
+      "digest": "41927bd314d17d7d7fadb44e10cd0919f7b71528d7741596d8cbd15c6945ec44",
+      "matched": true
+    },
+    {
+      "path": "tokenizer_config.json",
+      "algorithm": "git-blob-sha1",
+      "digest": "a6b5b1dcf6e0ee72487429905d6dad3862874f67",
+      "matched": true
+    },
+    {
+      "path": "video_preprocessor_config.json",
+      "algorithm": "git-blob-sha1",
+      "digest": "3d2d909747cc2fb1e001375870af962c86ff94b7",
+      "matched": true
+    },
+    {
+      "path": "video_processing_lfm3_vl.py",
+      "algorithm": "git-blob-sha1",
+      "digest": "f26f48efc0ff1087dffdef2516b08c7ea905c9cb",
+      "matched": true
+    }
+  ]
+}

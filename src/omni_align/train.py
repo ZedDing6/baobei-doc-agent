@@ -116,7 +116,8 @@ def main():
                     if "path" in item:
                         media[item["path"]] = digest(data_path.parent / item["path"])
     weights = {} if args.tiny else {path.name: digest(path) for path in sorted(model_path.glob("*.safetensors"))}
-    signature = {"format": 1, "weights": weights, "media": media,
+    signature = {"format": 2, "weights": weights, "media": media,
+                 "model_code": {path.name: digest(path) for path in sorted(model_path.glob("*.py"))},
                  "model": digest(model_path / "config.json"), "data": digest(data_path),
                  "tiny": args.tiny, "config": {k: v for k, v in config.items()
                                                if k not in {"output", "max_steps", "device"}}}
@@ -131,6 +132,8 @@ def main():
     start = 0
     if args.init:
         state = torch.load(args.init, map_location="cpu", weights_only=True)
+        if "model_code" in state["signature"] and state["signature"]["model_code"] != signature["model_code"]:
+            raise ValueError("Initial checkpoint uses different model source files")
         if state["signature"]["model"] != signature["model"] or state["signature"]["tiny"] != args.tiny or state["signature"]["weights"] != weights:
             raise ValueError("Initial checkpoint has a different base model or tiny setting")
         if state["config"]["rank"] != config["rank"] or state["config"]["alpha"] != config["alpha"]:
@@ -139,6 +142,8 @@ def main():
     freeze_reference(model)
     if args.resume:
         state = torch.load(args.resume, map_location="cpu", weights_only=True)
+        if state["signature"].get("format") != 2:
+            raise ValueError("v1 checkpoint: use --init to start a new v2 run, or resume with the v1 code")
         if state["signature"] != signature:
             raise ValueError("Resume configuration or dataset does not match checkpoint")
         load_adapters(model, state["adapters"])

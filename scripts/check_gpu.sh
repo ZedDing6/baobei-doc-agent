@@ -2,6 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 project_root="$PWD"
+export PYTHONPATH="$project_root/src${PYTHONPATH:+:$PYTHONPATH}"
 training_python="${TRAIN_PYTHON:-$HOME/miniconda3/envs/omni-align/bin/python}"
 export HF_HOME="$project_root/.cache/huggingface"
 export HF_MODULES_CACHE="$project_root/.cache/modules"

@@ -9,6 +9,7 @@ from torch import nn
 class LoRALinear(nn.Module):
     def __init__(self, base, rank, alpha):
         super().__init__()
+        base.requires_grad_(False)
         self.base = base
         self.in_features = base.in_features
         self.out_features = base.out_features
@@ -35,7 +36,7 @@ class LoRALinear(nn.Module):
 
 
 def inject(model, rank=8, alpha=16, adapt_projectors=False):
-    if rank < 1 or alpha <= 0:
+    if not isinstance(rank, int) or isinstance(rank, bool) or rank < 1 or not math.isfinite(alpha) or alpha <= 0:
         raise ValueError("LoRA rank and alpha must be positive")
     model.requires_grad_(False)
     pattern = r"model.language_model.layers\.\d+\.self_attn\.(q_proj|v_proj)"

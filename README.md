@@ -1,8 +1,26 @@
-# OmniAlign Lab
+# OmniAlign Lab · 学习路线 v0.2
 
 我用这个项目研究 LFM3-Omni 的多模态融合与对齐，把模态输入、模型内部计算、SFT、GRPO 和检查点推理放在同一个本地工程中。代码采用 PyTorch 和 Transformers，训练使用原生 PyTorch LoRA。
 
 Conda 环境名为 omni-align，路径为 ~/miniconda3/envs/omni-align。VS Code 已配置该解释器。
+
+学习与逐步调试清单见 [学习路线](docs/LEARNING_PATH.md)。工程应用路线使用独立的 omni-align-engineering 项目和环境。
+
+## 修订与调试入口
+
+原生 PyTorch 第一版已保存在 GitHub train 分支历史中。本地 v0.2 保留这条训练主线。模型来源、官方参考及项目适配说明见 [核对记录](docs/REFERENCE_REVIEW.md)。
+
+项目移动位置后，从当前项目根目录执行一次下面的安装命令，将环境的源码引用绑定到新位置。
+
+~~~bash
+conda activate omni-align
+python -m pip install --no-build-isolation --no-deps -e .
+python -c 'import omni_align; print(omni_align.__file__)'
+~~~
+
+用 VS Code 打开当前项目根目录，第一轮按 F5 选择“01 — 文本输入到文本输出”，再依次查看图片、音频和视频入口。训练从“07 — SFT 缩小架构 CPU”开始，每次创建新的 outputs/debug-runs/run-* 目录。
+
+建议依次观察 Processor 输入、占位符 token、编码器输出、投影结果、语言主干输出，再进入 labels / loss / backward。
 
 ## 安装与启动
 
@@ -130,7 +148,7 @@ python -m omni_align.train --config configs/grpo_smoke.json --init outputs/sft/l
 
 ## 恢复和推理
 
-max_steps 是累计更新步数。每一步原子保存 latest.pt，包含适配器、冻结参考快照、优化器状态和随机数状态。恢复会校验配置、数据、媒体内容和基础权重。
+max_steps 是累计更新步数。每一步原子保存 latest.pt，包含适配器、冻结参考快照、优化器状态和随机数状态。恢复会校验配置、数据、媒体内容、基础权重和模型源码。v0.2 的 --resume 使用 v0.2 检查点，第一版检查点可用 --init 初始化新的训练阶段。
 
 ~~~bash
 python -m omni_align.train --config configs/sft.json --resume outputs/sft/latest.pt --max-steps 20
@@ -147,7 +165,7 @@ python -m omni_align.infer --checkpoint outputs/sft-multimodal/latest.pt --data 
 
 用 VS Code 打开项目根目录，安装推荐的 Python 和 Python Debugger 扩展。解释器默认是 /home/nhy/miniconda3/envs/omni-align/bin/python。
 
-按 F5 选择全模态调用链、SFT、GRPO 或适配器推理。第一次可以选“SFT — CPU 缩小架构”，再切到完整权重。
+按 F5 选择全模态调用链、SFT、GRPO 或适配器推理。第一次可以选“07 — SFT 缩小架构 CPU”，再切到完整权重。训练调试每次使用新的输出目录。
 
 建议依次设置以下断点。
 
@@ -163,7 +181,7 @@ Transformers 将模型自定义代码加载到 .cache/modules 下。justMyCode=f
 终端逐步调试命令如下。
 
 ~~~bash
-python scripts/debug_omni.py --pdb
+python scripts/debug_omni.py --case text --skip-backward --pdb
 python -m pdb -m omni_align.train --config configs/sft.json
 ~~~
 
@@ -190,4 +208,6 @@ python scripts/package.py
 - 视觉和音频投影层适配器更新。
 - 训练检查点加载与推理。
 - CPU 缩小架构的断点恢复一致性检查。
-- 9 项单元测试。
+- 第一版完成了 9 项单元测试。
+
+修订版的执行结果以本轮 reports 中生成的结果为准。

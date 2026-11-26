@@ -25,6 +25,9 @@ def main():
     model_path = ROOT / config["model"]
     if digest(model_path / "config.json") != state["signature"]["model"]:
         raise ValueError("Checkpoint base model configuration mismatch")
+    for name, expected in state["signature"].get("model_code", {}).items():
+        if digest(model_path / name) != expected:
+            raise ValueError("Checkpoint model source mismatch")
     for name, expected in state["signature"]["weights"].items():
         if digest(model_path / name) != expected:
             raise ValueError("Checkpoint base model weights mismatch")

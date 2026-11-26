@@ -3,10 +3,12 @@ import torch.nn.functional as F
 
 
 def completion_logps(model, prompt, tokens, suppressed):
-    count = prompt["input_ids"].shape[1]
+    if prompt["input_ids"].shape[0] != 1 or tokens.ndim != 2 or tokens.shape[0] != 1 or tokens.shape[1] == 0:
+        raise ValueError("completion_logps expects one prompt and one nonempty completion")
     inputs = {key: value for key, value in prompt.items() if key != "attention_mask"}
     inputs["input_ids"] = torch.cat((prompt["input_ids"], tokens), dim=1)
-    inputs["attention_mask"] = torch.ones_like(inputs["input_ids"])
+    prompt_mask = prompt.get("attention_mask", torch.ones_like(prompt["input_ids"]))
+    inputs["attention_mask"] = torch.cat((prompt_mask, torch.ones_like(tokens)), dim=1)
     # Only completion logits are materialized. Position count-1 predicts the first token.
     logits = model(**inputs, use_cache=False, logits_to_keep=tokens.shape[1] + 1).logits[:, :-1].float()
     if suppressed:
@@ -18,7 +20,7 @@ def advantages(rewards):
     rewards = torch.as_tensor(rewards, dtype=torch.float32)
     if rewards.numel() < 2 or not torch.isfinite(rewards).all():
         raise ValueError("GRPO requires at least two finite rewards")
-    return (rewards - rewards.mean()) / (rewards.std(unbiased=False) + 1e-4)
+    return (rewards - rewards.mean()) / (rewards.std(unbiased=True) + 1e-4)
 
 
 def grpo_loss(logps, old_logps, ref_logps, advantage, beta, clip):
